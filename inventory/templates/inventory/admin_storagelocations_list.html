@@ -1,0 +1,103 @@
+{% extends "inventory/admin_base.html" %}
+{% block admin_title %}Lagerorte verwalten{% endblock %}
+
+{% block admin_content %}
+<div class="d-flex justify-content-center" style="color:var(--text);">
+  <div class="col-12">
+    <div class="card shadow-sm" style="background:var(--surface); border:1px solid var(--border); border-radius:.75rem;">
+      <div class="card-body">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h4 class="mb-0"><i class="bi bi-box-seam me-2"></i>📦 Lagerorte</h4>
+          <a href="{% url 'admin_storagelocation_add' %}" class="btn btn-success btn-sm">
+            <i class="bi bi-plus-lg me-1"></i> Neuen Lagerort anlegen
+          </a>
+        </div>
+
+        <div class="table-responsive">
+          <table class="table table-hover align-middle mb-0" style="background:var(--surface); border:1px solid var(--border); color:var(--text);">
+            <thead style="background:var(--surface-2); color:var(--text);">
+              <tr>
+                <th>Name</th>
+                <th>Übergeordnet</th>
+                <th class="text-end">Aktionen</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for location in locations %}
+              <tr class="{% if not location.parent %}storage-location--root{% endif %}">
+                <td>
+                  <div class="storage-location__name {% if location.parent %}storage-location__name--child{% endif %}" style="--level: {{ location.level }};">
+                    <span class="storage-location__label">{{ location.name }}</span>
+                    {% if not location.parent %}
+                      <span class="badge bg-secondary ms-2">Hauptgruppe</span>
+                    {% endif %}
+                    {% if location.parent %}
+                      <div class="storage-location__path text-muted small">
+                        Untergeordnet zu: {{ location.parent.get_full_path }}
+                      </div>
+                    {% endif %}
+                  </div>
+                </td>
+                <td>{{ location.parent.name|default:"–" }}</td>
+                <td class="text-end">
+                  <a href="{% url 'admin_storagelocation_edit' location.pk %}" class="btn btn-sm btn-outline-light me-1" title="Bearbeiten">
+                    <i class="bi bi-pencil"></i>
+                  </a>
+                  <a href="{% url 'admin_storagelocation_delete' location.pk %}" class="btn btn-sm btn-outline-danger" title="Löschen">
+                    <i class="bi bi-trash"></i>
+                  </a>
+                </td>
+              </tr>
+              {% empty %}
+              <tr>
+                <td colspan="3" class="text-center text-muted py-4">Keine Lagerorte vorhanden.</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+  .storage-location--root td {
+    background: rgba(13, 110, 253, 0.08);
+    border-top: 2px solid rgba(13, 110, 253, 0.45);
+  }
+  .storage-location--root + tr td {
+    border-top: 1px solid rgba(255, 255, 255, 0.16);
+  }
+  .storage-location__name {
+    position: relative;
+    padding-left: calc(var(--level) * 1.25rem);
+  }
+  .storage-location__name--child::before {
+    content: "";
+    position: absolute;
+    left: calc((var(--level) * 1.25rem) - 0.85rem);
+    top: 0.85rem;
+    width: 0.7rem;
+    border-top: 1px solid rgba(255, 255, 255, 0.18);
+  }
+  .storage-location__name--child::after {
+    content: "";
+    position: absolute;
+    left: calc((var(--level) * 1.25rem) - 0.85rem);
+    top: -0.2rem;
+    bottom: 0.85rem;
+    width: 0.7rem;
+    border-left: 1px solid rgba(255, 255, 255, 0.12);
+  }
+  .storage-location__label {
+    font-weight: 600;
+  }
+  .storage-location__path {
+    margin-top: 0.2rem;
+  }
+  .storage-location--root .storage-location__label {
+    color: #fff;
+  }
+</style>
+{% endblock %}

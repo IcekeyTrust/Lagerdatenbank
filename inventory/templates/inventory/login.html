@@ -1,0 +1,52 @@
+{% extends 'inventory/base.html' %}
+{% load crispy_forms_tags %}
+
+{% block content %}
+<div class="row">
+  <div class="col-11 col-md-4 mx-auto mt-5">
+    <div class="card p-4 shadow" style="background:var(--surface); border:1px solid var(--border); color:var(--text); border-radius:1rem;">
+      <h1 class="mb-4 text-center">Anmelden</h1>
+
+      {% if maintenance_mode_enabled %}
+        <div class="alert alert-warning">
+          <strong>Wartungsmodus aktiv.</strong>
+          <div>
+            Es können sich nur Administratoren oder Superuser anmelden.
+          </div>
+          {% if maintenance_message %}
+            <div class="mt-2">{{ maintenance_message }}</div>
+          {% endif %}
+        </div>
+      {% endif %}
+
+      {% if form.non_field_errors %}
+        <div class="alert alert-danger">
+          {% for error in form.non_field_errors %}
+            <div>{{ error }}</div>
+          {% endfor %}
+        </div>
+      {% endif %}
+
+      <form method="post">
+        {% csrf_token %}
+        {% for field in form.visible_fields %}
+          <div class="mb-3">
+            {{ field|as_crispy_field }}
+            {% for error in field.errors %}
+              <div class="text-danger small">⚠ {{ error }}</div>
+            {% endfor %}
+          </div>
+        {% endfor %}
+        <button class="btn btn-primary w-100">Einloggen</button>
+      </form>
+
+      <div class="pt-3 text-center">
+        <small class="text-muted">
+          Noch kein Konto?
+          <a href="{% url 'signup' %}" class="link-light">Registrieren</a>
+        </small>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock content %}
